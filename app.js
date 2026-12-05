@@ -306,3 +306,14 @@ function download(content, filename, type) {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+
+window.cloudWorkspace = {
+ read() {return structuredClone(state);},
+ load(saved) {
+  if (!saved || !Array.isArray(saved.rows) || !saved.project || typeof saved.project !== 'object') throw new Error('Invalid FMEA');
+  state.project={...defaultProject,...saved.project};state.rows=saved.rows;
+  for(const id of Object.keys(defaultProject))document.querySelector(`#${id}`).value=state.project[id]||'';
+  renderRows();persist();
+ }
+};
