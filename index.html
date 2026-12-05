@@ -36,6 +36,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     </header>
 
     <main>
+<section class="panel" id="cloud-panel" aria-label="Cloud records"><h2>Saved FMEAs</h2><p>Use this tool without signing in. Sign in to save or load private FMEAs.</p><p id="cloud-status" role="status"></p>
+<form id="cloud-login"><label>Email <input id="cloud-email" type="email" autocomplete="username" required></label><label>Password <input id="cloud-password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form>
+<form id="cloud-invite" hidden><label>Choose a password <input id="cloud-invite-password" type="password" autocomplete="new-password" minlength="8" required></label><button type="submit">Accept invitation</button></form>
+<form id="cloud-recovery" hidden><label>New password <input id="cloud-new-password" type="password" autocomplete="new-password" minlength="8" required></label><button type="submit">Set password</button></form>
+<div id="cloud-signed-in" hidden><p id="cloud-user"></p><button id="cloud-save" type="button">Save FMEA</button> <button id="cloud-logout" type="button">Sign out</button><div id="cloud-records"></div></div></section>
       <section class="project-panel" aria-labelledby="project-title">
         <div class="panel-title">
           <h2 id="project-title">Project Details</h2>
@@ -180,7 +185,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       </tr>
     </template>
 
-    <script src="app.js"></script>
-    <script src="./completion-mailer.js" data-tool-name="Failure Modes and Effects Analysis"></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="cloud.js"></script>
+
 </body>
 </html>
+
