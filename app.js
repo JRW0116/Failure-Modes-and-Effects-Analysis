@@ -94,108 +94,7 @@ for (const id of Object.keys(defaultProject)) {
 renderRows();
 updateSummary();
 
-function loadState() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey));
-    if (stored && Array.isArray(stored.rows)) {
-      return {
-        project: { ...defaultProject, ...stored.project },
-        rows: stored.rows
-      };
-    }
-  } catch {
-    localStorage.removeItem(storageKey);
-  }
-
-  return {
-    project: defaultProject,
-    rows: demoRows
-  };
-}
-
-function createBlankRow() {
-  return {
-    item: "",
-    function: "",
-    failureMode: "",
-    effect: "",
-    cause: "",
-    prevention: "",
-    detection: "",
-    severity: 5,
-    occurrence: 5,
-    detectionRank: 5,
-    action: "",
-    actionOwner: "",
-    dueDate: "",
-    status: "Open"
-  };
-}
-
-function renderRows() {
-  const query = document.querySelector("#searchRows").value.trim().toLowerCase();
-  rowsBody.innerHTML = "";
-
-  state.rows.forEach((row, index) => {
-    const searchable = fields.map((field) => row[field]).join(" ").toLowerCase();
-    if (query && !searchable.includes(query)) {
-      return;
-    }
-
-    const clone = rowTemplate.content.cloneNode(true);
-    const tr = clone.querySelector("tr");
-    tr.dataset.index = index;
-
-    for (const field of fields) {
-      const input = clone.querySelector(`[data-field="${field}"]`);
-      input.value = row[field] ?? "";
-      input.addEventListener("input", () => {
-        const value = input.type === "number" ? clampRank(input.value) : input.value;
-        row[field] = value;
-        if (input.type === "number") input.value = value;
-        updateActionPriority(tr, row);
-        updateSummary();
-        persist();
-      });
-    }
-
-    clone.querySelector(".delete-row").addEventListener("click", () => {
-      state.rows.splice(index, 1);
-      renderRows();
-      persist();
-    });
-
-    updateActionPriority(tr, row);
-    rowsBody.appendChild(clone);
-  });
-
-  updateSummary();
-}
-
-function clampRank(value) {
-  const numeric = Number.parseInt(value, 10);
-  if (Number.isNaN(numeric)) return "";
-  return Math.min(10, Math.max(1, numeric));
-}
-
-function actionPriority(row) {
-  const severity = Number(row.severity) || 1;
-  const occurrence = Number(row.occurrence) || 1;
-  const detection = Number(row.detectionRank) || 1;
-  const riskScore = severity * occurrence * detection;
-
-  if (severity >= 9 || riskScore >= 280 || (severity >= 7 && occurrence >= 6)) return "H";
-  if (riskScore >= 100 || severity >= 7 || occurrence >= 6) return "M";
-  return "L";
-}
-
-function updateActionPriority(tr, row) {
-  const pill = tr.querySelector(".ap-pill");
-  const ap = actionPriority(row);
-  pill.textContent = ap;
-  pill.className = `ap-pill ap-${ap === "H" ? "high" : ap === "M" ? "medium" : "low"}`;
-  pill.title = `Calculated working Action Priority: ${ap}`;
-}
+function loadState() { return {project: structuredClone(defaultProject), rows: structuredClone(demoRows)}; }
 
 function updateSummary() {
   const highPriority = state.rows.filter((row) => actionPriority(row) === "H").length;
@@ -206,8 +105,8 @@ function updateSummary() {
 }
 
 function persist() {
-  localStorage.setItem(storageKey, JSON.stringify(state));
-  saveState.textContent = "Saved locally";
+  window.dispatchEvent(new CustomEvent("worksheet-change"));
+  saveState.textContent = "Recording response";
   window.clearTimeout(persist.timeout);
   persist.timeout = window.setTimeout(() => {
     saveState.textContent = "Autosave ready";
